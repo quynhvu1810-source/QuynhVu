@@ -88,7 +88,7 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
 .crow{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;padding:4px 0;font-size:13px;border-bottom:1px solid var(--line)}
 .cday{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding:5px 10px;border-radius:8px;background:var(--soft);font-size:13px;font-weight:700}
 .cdet .crow{grid-template-columns:.4em minmax(0,1fr) auto}
-.ctot{border:0;font-weight:700;color:var(--mut)}
+.ctot{border:0;font-weight:700;color:var(--ink)}
 .cat .d{width:10px;height:10px;border-radius:50%}
 .cat .bar{grid-column:2/-1;height:7px;border-radius:4px;background:var(--soft);position:relative}
 .cat .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
@@ -107,7 +107,7 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
 .day{display:flex;justify-content:space-between;margin:16px 0 4px;font-size:13px;font-weight:700;color:var(--mut)}
 .it{display:grid;grid-template-columns:40px minmax(0,1fr) auto 40px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px}
-.it .a{font-weight:800;white-space:nowrap}
+.it .a{font-weight:400;white-space:nowrap}
 .x{min-height:40px;width:40px;padding:0;background:none;color:var(--mut);font-size:15px}
 .x.arm{color:var(--bad);background:light-dark(#fee2e2,#3b1414);width:auto;padding:0 10px;font-size:13px}
 .empty{text-align:center;padding:24px 8px;color:var(--mut)}
@@ -299,7 +299,7 @@ function render(){
  const tdD=isCur?todayS:list.map(e=>e.date).sort().pop();const tl=tdD?list.filter(e=>e.date===tdD).sort((a,b)=>(b.ts||0)-(a.ts||0)):[];
  {const[,mo,dd]=String(tdD||"").split("-");$("tdH").textContent=isCur?`Hôm nay · ${now.getDate()}/${now.getMonth()+1}`:(tdD?`Ngày ${+dd}/${+mo}`:"Hôm nay");}
  $("tdSum").textContent=vnd(tl.reduce((a,e)=>a+(+e.amount||0),0));
- $("today").innerHTML=tl.length?tl.map(e=>{const c=CM[e.cat]||CM.khac;return `<div class="trow"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span></span><b class="nw">${esc(vnd(e.amount))}</b></div>`}).join("")+`<div class="crow ctot" style="grid-template-columns:28px minmax(0,1fr) auto"><span></span><span>Tổng trong ngày · ${tl.length} khoản</span><b class="nw">${esc(vnd(tl.reduce((a,e)=>a+(+e.amount||0),0)))}</b></div>`:`<div class="empty">Hôm nay chưa có khoản chi nào.</div>`;
+ $("today").innerHTML=tl.length?tl.map(e=>{const c=CM[e.cat]||CM.khac;return `<div class="trow"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span></span><span class="nw">${esc(vnd(e.amount))}</span></div>`}).join("")+`<div class="crow ctot" style="grid-template-columns:28px minmax(0,1fr) auto"><span></span><span>Tổng trong ngày · ${tl.length} khoản</span><b class="nw">${esc(vnd(tl.reduce((a,e)=>a+(+e.amount||0),0)))}</b></div>`:`<div class="empty">Hôm nay chưa có khoản chi nào.</div>`;
  const fd=+settings.foodDaily||0;$("food").hidden=!fd;
  if(fd){const fl=list.filter(e=>e.cat==="cho"&&!e.lump),fs=fl.reduce((a,e)=>a+(+e.amount||0),0),lump=list.filter(e=>e.cat==="cho"&&e.lump).reduce((a,e)=>a+(+e.amount||0),0);
   const td=isCur?fl.filter(e=>e.date===todayS).reduce((a,e)=>a+(+e.amount||0),0):0,allow=fd*passed,diff=allow-fs,avg=passed?fs/passed:0;
