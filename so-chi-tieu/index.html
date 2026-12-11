@@ -57,6 +57,7 @@ box-shadow:0 18px 40px -18px rgba(22,163,74,.7)}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border-radius:20px;padding:clamp(18px,3vw,26px);border:1px solid #e3ece5;box-shadow:0 2px 10px rgba(16,41,26,.04)}
 .full{grid-column:1/-1}
+.rcp{font-size:12px;font-weight:600;color:var(--g);text-decoration:none;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}.rcp:hover{background:#dcfce7}
 .tog{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;padding:0;font-size:16px;font-weight:800;min-height:40px}
 #f,#setd{max-width:760px}
 .fcard{padding:12px clamp(14px,2.4vw,20px)}
@@ -245,6 +246,7 @@ function donut(rows,r,t){if(!t)return"";let a=-Math.PI/2,out="";const R=60,cx=75
  return `<svg viewBox="0 0 150 150" role="img" aria-label="Biểu đồ tròn chi theo danh mục">${out}<text x="75" y="70" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">Tổng</text><text x="75" y="89" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${esc(short(t))}</text></svg>`}
 
 const pc=(v,t)=>{if(!t||!v)return"0%";const x=v/t*100;return x<1?"<1%":Math.round(x)+"%"};
+const rl=e=>Array.isArray(e.receipts)&&e.receipts.length?" "+e.receipts.filter(r=>r&&/^[a-f0-9]{32}$/.test(r.id)).map((r,i,a)=>`<a class="rcp" href="/_blob/${r.id}" target="_blank" rel="noopener">${String(r.type||"").startsWith("image/")?"Xem hóa đơn":"Mở hóa đơn"}${a.length>1?" "+(i+1):""}</a>`).join(" "):"";
 function render(){
  $("mlabel").textContent=mName(month);
  const{t,r,list}=sums(month),prev=sums(addM(month,-1));
@@ -276,12 +278,12 @@ function render(){
   const op=openCat===c.k,its=op?list.filter(e=>(CM[e.cat]?e.cat:"khac")===c.k).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)):[];
   return `<button type="button" class="cat" data-cat="${c.k}" aria-expanded="${op}"><span class="d" style="background:${c.c}"></span><span>${esc(c.n)} <span class="chev">${op?"▴":"▾"}</span></span><b style="${over?"color:var(--bad)":""}"><span class="pct">${pc(v,t)}</span>${esc(short(v))}${cap?`<span class="mut sm" style="font-weight:500"> / ${esc(short(cap))}</span>`:""}</b><div class="bar"><i style="width:${v/mx*100}%;background:${c.c}"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:""}</div></button>`+
   (op?`<div class="cdet">${its.length?[...new Set(its.map(e=>e.date))].map(d=>{const g=its.filter(e=>e.date===d),gs=g.reduce((a,e)=>a+(+e.amount||0),0),[,mo,dd]=String(d).split("-");
-   return `<div class="cday"><span>${d===todayS?"Hôm nay":"Ngày "+(+dd)+"/"+(+mo)}</span><b class="nw">${esc(vnd(gs))}</b></div>`+g.map(e=>`<div class="crow"><span></span><span>${esc(e.note||c.n)}${e.lump?' <span class="mut sm">(không tính vào ngày)</span>':""}</span><span class="nw">${esc(vnd(e.amount))}</span></div>`).join("")}).join(""):`<div class="mut sm">Không có khoản nào.</div>`}<div class="crow ctot"><span></span><span>Cả tháng · ${its.length} khoản</span><b class="nw">${esc(vnd(v))}</b></div></div>`:"")}).join("")+`</div></div>`+(Object.keys(caps).length?`<p class="sm mut" style="margin:10px 0 0">Vạch đậm trên mỗi thanh là hạn mức trong kế hoạch.</p>`:""):`<div class="empty">Chưa có khoản chi nào trong ${esc(mName(month).toLowerCase())}.</div>`;
+   return `<div class="cday"><span>${d===todayS?"Hôm nay":"Ngày "+(+dd)+"/"+(+mo)}</span><b class="nw">${esc(vnd(gs))}</b></div>`+g.map(e=>`<div class="crow"><span></span><span>${esc(e.note||c.n)}${rl(e)}${e.lump?' <span class="mut sm">(không tính vào ngày)</span>':""}</span><span class="nw">${esc(vnd(e.amount))}</span></div>`).join("")}).join(""):`<div class="mut sm">Không có khoản nào.</div>`}<div class="crow ctot"><span></span><span>Cả tháng · ${its.length} khoản</span><b class="nw">${esc(vnd(v))}</b></div></div>`:"")}).join("")+`</div></div>`+(Object.keys(caps).length?`<p class="sm mut" style="margin:10px 0 0">Vạch đậm trên mỗi thanh là hạn mức trong kế hoạch.</p>`:""):`<div class="empty">Chưa có khoản chi nào trong ${esc(mName(month).toLowerCase())}.</div>`;
 
  const byDay={};for(const e of list)(byDay[e.date]=byDay[e.date]||[]).push(e);
  $("list").innerHTML=Object.keys(byDay).sort().reverse().map(d=>{const its=byDay[d].sort((a,b)=>(b.ts||0)-(a.ts||0)),s=its.reduce((x,e)=>x+(+e.amount||0),0);const[,mo,dd]=d.split("-");
   return `<div class="day"><span>${d===todayS?"Hôm nay":"Ngày "+(+dd)+"/"+(+mo)}</span><span>${esc(vnd(s))}</span></div>`+its.map(e=>{const c=CM[e.cat]||CM.khac;
-   return `<div class="it"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span></span><span class="a">−${esc(vnd(e.amount))}</span><button class="x${armed===e.id?" arm":""}" data-del="${esc(e.id)}" aria-label="Xóa khoản này">${armed===e.id?"Xóa?":"✕"}</button></div>`}).join("")}).join("")||`<div class="empty">Trống. Ghi khoản đầu tiên ở trên, hoặc nhắn cho Claude.</div>`;
+   return `<div class="it"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span>${rl(e)}</span><span class="a">−${esc(vnd(e.amount))}</span><button class="x${armed===e.id?" arm":""}" data-del="${esc(e.id)}" aria-label="Xóa khoản này">${armed===e.id?"Xóa?":"✕"}</button></div>`}).join("")}).join("")||`<div class="empty">Trống. Ghi khoản đầu tiên ở trên, hoặc nhắn cho Claude.</div>`;
 
  const base={...r};if(isCur&&passed)for(const k in fcat)base[k]=(r[k]||0)+fcat[k]/passed*remain;
  const baseT=Object.values(base).reduce((a,b)=>a+b,0);
@@ -301,7 +303,7 @@ function render(){
 
  const dayCard=(d,hId,sId,bId,lab)=>{const tl=d?exps.filter(e=>e.date===d).sort((a,b)=>(b.ts||0)-(a.ts||0)):[],sm=tl.reduce((a,e)=>a+(+e.amount||0),0),[,mo,dd]=String(d||"").split("-");
   $(hId).textContent=d?`${lab} · ${+dd}/${+mo}`:lab;$(sId).textContent=vnd(sm);
-  $(bId).innerHTML=tl.length?tl.map(e=>{const c=CM[e.cat]||CM.khac;return `<div class="trow"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span></span><span class="nw">${esc(vnd(e.amount))}</span></div>`}).join("")+`<div class="crow ctot" style="grid-template-columns:28px minmax(0,1fr) auto"><span></span><span>Tổng trong ngày · ${tl.length} khoản</span><b class="nw">${esc(vnd(sm))}</b></div>`:`<div class="empty">Chưa có khoản chi nào.</div>`};
+  $(bId).innerHTML=tl.length?tl.map(e=>{const c=CM[e.cat]||CM.khac;return `<div class="trow"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span>${rl(e)}</span><span class="nw">${esc(vnd(e.amount))}</span></div>`}).join("")+`<div class="crow ctot" style="grid-template-columns:28px minmax(0,1fr) auto"><span></span><span>Tổng trong ngày · ${tl.length} khoản</span><b class="nw">${esc(vnd(sm))}</b></div>`:`<div class="empty">Chưa có khoản chi nào.</div>`};
  {const ds=[...new Set(list.map(e=>e.date))].sort();let d1,d2,l1="Hôm nay",l2="Hôm qua";
   if(isCur){d1=todayS;const y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);d2=`${y.getFullYear()}-${pad(y.getMonth()+1)}-${pad(y.getDate())}`}
   else{d1=ds.pop();d2=ds.pop();l1="Ngày cuối";l2="Ngày trước đó"}

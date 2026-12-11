@@ -7,6 +7,7 @@ Trang web theo dõi chi tiêu hằng ngày, tổng kết cuối tháng và gợi
 
 ## Dữ liệu (kho `db` của artifact)
 - `expenses/<id>`: `{date: "YYYY-MM-DD", amount: số VND, cat, note, ts, src}`
+- `expenses/<id>.receipts`: `[{id, type}]` ảnh hóa đơn (asset), xem tại `/_blob/<id>`
 - `config/settings`: `{income, budget, goal, foodDaily}`; một khoản có `lump: true` không tính vào tiền ăn mỗi ngày
 - `plans/<YYYY-MM>`: `{text, budget, caps: {<cat>: hạn mức}}`: kế hoạch Claude viết cho tháng đó
 
