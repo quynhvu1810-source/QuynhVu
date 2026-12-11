@@ -9,33 +9,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, practical money tool in Vietnamese; the finding first, then what to do.
-   IDEA: a weather chart for your wallet: spending as temperature, budget as the danger line.
+   IDEA: a fresh garden ledger: money kept is growth, the budget line is the fence.
    PICTURE: a large horizontal gauge of month spend vs budget with a forecast marker, then colour-coded category bars.
-   COLOUR and TYPE: navy ground both themes, blue→teal→yellow→red scale; Red Hat Display 800 + Red Hat Text.
-   LAYOUT: gauge band first, add form + categories side by side, list, then month-end advice and plan. */
-:root{color-scheme:dark;--bg:#0b1433;--bg2:#121d45;--bg3:#1b2858;--ink:#eef1ff;--mut:#9aa6d6;--line:#2a3870;
---c1:#3b4fd8;--c2:#4fc1c6;--c3:#f7e463;--c4:#e8452c;--ok:#4fc1c6}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+   COLOUR and TYPE: fresh leaf green on mint-white (deep forest at night), amber and red only for warnings; Red Hat Display 800 + Red Hat Text.
+   LAYOUT: gauge band first, add form + categories side by side, advice and plan, then the list. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4fcf1,#0b2212);--bg2:light-dark(#e2f6da,#10301a);--bg3:light-dark(#ffffff,#173f22);
+--ink:light-dark(#0f2d15,#ebfbe6);--mut:light-dark(#4d6d52,#9fcca4);--line:light-dark(#c9e7c0,#25553a);
+--g:light-dark(#1fae4f,#3ddc6e);--gtxt:light-dark(#ffffff,#06210f);
+--c1:#b6f26b;--c2:#2fd46a;--c3:light-dark(#c98a00,#f7c948);--c4:#e5482f;--ok:light-dark(#178a3e,#5fe58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px;margin-bottom:14px}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .alt{background:var(--bg2)}
+.hero{background:linear-gradient(160deg,var(--bg2),var(--bg) 70%)}
+h1,.big{color:light-dark(#137a36,#7cf09f)}
 .mut{color:var(--mut)}.sm{font-size:14px}.nw{white-space:nowrap}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
 .mnav{display:flex;gap:8px;align-items:center}
 button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
 button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);cursor:pointer}
-button:hover{border-color:var(--c2)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
-button.pri{background:var(--c2);color:#0b1433;border:0;font-weight:700}
+button:hover{border-color:var(--g)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+button.pri{background:var(--g);color:var(--gtxt);border:0;font-weight:700}
 input,select,textarea{min-height:44px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
 label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .big{font-size:clamp(40px,8vw,76px);letter-spacing:-.01em}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin-top:22px}
-.kpi b{display:block;font:800 26px/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
+.kpi b{display:block;font:800 26px/1.15 "Red Hat Display",sans-serif;text-wrap:balance}
 .gauge{position:relative;height:56px;border-radius:12px;background:var(--bg3);margin-top:22px;overflow:visible}
-.gfill{position:absolute;inset:0 auto 0 0;border-radius:12px;background:linear-gradient(90deg,var(--c1),var(--c2) 55%,var(--c3) 80%,var(--c4));transition:width .6s}
+.gfill{position:absolute;inset:0 auto 0 0;border-radius:12px;background:linear-gradient(90deg,var(--c1),var(--c2) 60%,#f7c948 82%,var(--c4));transition:width .6s}
 .gmark{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--ink);border-radius:2px}
 .gmark span{position:absolute;top:100%;transform:translateX(-50%);font-size:13px;white-space:nowrap;margin-top:4px;color:var(--mut)}
 .gmark.fc{background:var(--c3)}.gmark.fc span{top:auto;bottom:100%;margin:0 0 4px;color:var(--c3)}
@@ -64,7 +69,7 @@ form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12p
 </style>
 </head>
 <body>
-<section class="band"><div class="wrap">
+<section class="band hero"><div class="wrap">
   <div class="top">
     <div><p class="mut sm" style="margin:0 0 6px">Sổ chi tiêu</p><h1 id="title">Tháng này</h1></div>
     <div class="mnav"><button id="prev" aria-label="Tháng trước">‹</button><button id="today">Tháng hiện tại</button><button id="next" aria-label="Tháng sau">›</button></div>
@@ -106,7 +111,7 @@ form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12p
   </div>
   <div>
     <h2>Theo danh mục</h2>
-    <p class="mut sm" style="margin-top:-8px">Vạch trắng là hạn mức của danh mục trong kế hoạch tháng (nếu có).</p>
+    <p class="mut sm" style="margin-top:-8px">Vạch đậm là hạn mức của danh mục trong kế hoạch tháng (nếu có).</p>
     <div id="cats"></div>
   </div>
 </div></section>
@@ -128,16 +133,16 @@ form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12p
 const CATS=[
  {k:"an",n:"Ăn uống ngoài",c:"#e8452c",flex:1},
  {k:"cho",n:"Đi chợ, siêu thị",c:"#f29a3c",flex:.15},
- {k:"cafe",n:"Cà phê, trà sữa",c:"#f7e463",flex:1},
+ {k:"cafe",n:"Cà phê, trà sữa",c:"#e8c13a",flex:1},
  {k:"dilai",n:"Đi lại, xăng xe",c:"#9be38a",flex:.1},
  {k:"hoadon",n:"Nhà, điện nước, mạng",c:"#4fc1c6",flex:.05},
  {k:"muasam",n:"Mua sắm",c:"#c77dff",flex:1},
  {k:"giaitri",n:"Giải trí",c:"#ff8fa3",flex:1},
  {k:"suckhoe",n:"Sức khỏe",c:"#7ab8ff",flex:0},
- {k:"giadinh",n:"Gia đình, con cái",c:"#3b4fd8",flex:.1},
+ {k:"giadinh",n:"Gia đình, con cái",c:"#5b7cfa",flex:.1},
  {k:"hieuhi",n:"Hiếu hỉ, quà tặng",c:"#b08968",flex:.5},
  {k:"hoctap",n:"Học tập",c:"#5ee0b0",flex:0},
- {k:"khac",n:"Khác",c:"#9aa6d6",flex:.5}];
+ {k:"khac",n:"Khác",c:"#8fa894",flex:.5}];
 const CM=Object.fromEntries(CATS.map(c=>[c.k,c]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
