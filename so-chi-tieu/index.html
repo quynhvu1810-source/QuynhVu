@@ -57,6 +57,7 @@ box-shadow:0 18px 40px -18px rgba(22,163,74,.7)}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,26px);box-shadow:0 1px 2px rgba(16,41,26,.05),0 8px 24px rgba(16,41,26,.06)}
 .full{grid-column:1/-1}
+#f,#setd{max-width:760px}
 .fcard{padding:12px clamp(14px,2.4vw,20px)}
 .col{display:flex;flex-direction:column;gap:18px}
 .tdsum{font-size:18px;color:var(--g)}
@@ -143,7 +144,9 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
   </div>
   <div class="col">
     <section class="card" id="todayCard"><div class="fhead"><h2 style="margin:0" id="tdH">Hôm nay</h2><b class="tdsum nw" id="tdSum">0 đ</b></div><div id="today"></div></section>
-  <section class="card">
+    <section class="card"><div class="fhead"><h2 style="margin:0" id="ydH">Hôm qua</h2><b class="tdsum nw" id="ydSum">0 đ</b></div><div id="yday"></div></section>
+  </div>
+  <section class="card full">
     <h2>Ghi khoản chi</h2>
     <form id="f">
       <label for="amt">Số tiền</label>
@@ -171,8 +174,6 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
       </form>
     </details>
   </section>
-
-  </div>
 
   <section class="card">
     <h2>Gợi ý tiết kiệm</h2>
@@ -296,10 +297,13 @@ function render(){
  $("plan").innerHTML=np&&np.text?`<div class="plan">${esc(np.text)}</div>`:(cur&&cur.text?`<p class="mut sm" style="margin-top:0">Đang áp dụng cho ${esc(mName(month).toLowerCase())}:</p><div class="plan">${esc(cur.text)}</div>`:
   `<p style="margin-top:0">Cuối tháng, nhắn cho Claude <b>“tổng kết tháng”</b>.</p><p class="mut" style="margin-bottom:0">Claude sẽ đọc lại mọi khoản chi, nhận xét và viết kế hoạch kèm hạn mức từng danh mục vào đây.</p>`);
 
- const tdD=isCur?todayS:list.map(e=>e.date).sort().pop();const tl=tdD?list.filter(e=>e.date===tdD).sort((a,b)=>(b.ts||0)-(a.ts||0)):[];
- {const[,mo,dd]=String(tdD||"").split("-");$("tdH").textContent=isCur?`Hôm nay · ${now.getDate()}/${now.getMonth()+1}`:(tdD?`Ngày ${+dd}/${+mo}`:"Hôm nay");}
- $("tdSum").textContent=vnd(tl.reduce((a,e)=>a+(+e.amount||0),0));
- $("today").innerHTML=tl.length?tl.map(e=>{const c=CM[e.cat]||CM.khac;return `<div class="trow"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span></span><span class="nw">${esc(vnd(e.amount))}</span></div>`}).join("")+`<div class="crow ctot" style="grid-template-columns:28px minmax(0,1fr) auto"><span></span><span>Tổng trong ngày · ${tl.length} khoản</span><b class="nw">${esc(vnd(tl.reduce((a,e)=>a+(+e.amount||0),0)))}</b></div>`:`<div class="empty">Hôm nay chưa có khoản chi nào.</div>`;
+ const dayCard=(d,hId,sId,bId,lab)=>{const tl=d?exps.filter(e=>e.date===d).sort((a,b)=>(b.ts||0)-(a.ts||0)):[],sm=tl.reduce((a,e)=>a+(+e.amount||0),0),[,mo,dd]=String(d||"").split("-");
+  $(hId).textContent=d?`${lab} · ${+dd}/${+mo}`:lab;$(sId).textContent=vnd(sm);
+  $(bId).innerHTML=tl.length?tl.map(e=>{const c=CM[e.cat]||CM.khac;return `<div class="trow"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span></span><span class="nw">${esc(vnd(e.amount))}</span></div>`}).join("")+`<div class="crow ctot" style="grid-template-columns:28px minmax(0,1fr) auto"><span></span><span>Tổng trong ngày · ${tl.length} khoản</span><b class="nw">${esc(vnd(sm))}</b></div>`:`<div class="empty">Chưa có khoản chi nào.</div>`};
+ {const ds=[...new Set(list.map(e=>e.date))].sort();let d1,d2,l1="Hôm nay",l2="Hôm qua";
+  if(isCur){d1=todayS;const y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);d2=`${y.getFullYear()}-${pad(y.getMonth()+1)}-${pad(y.getDate())}`}
+  else{d1=ds.pop();d2=ds.pop();l1="Ngày cuối";l2="Ngày trước đó"}
+  dayCard(d1,"tdH","tdSum","today",l1);dayCard(d2,"ydH","ydSum","yday",l2);}
  const fd=+settings.foodDaily||0;$("food").hidden=!fd;
  if(fd){const fl=list.filter(e=>e.cat==="cho"&&!e.lump),fs=fl.reduce((a,e)=>a+(+e.amount||0),0),lump=list.filter(e=>e.cat==="cho"&&e.lump).reduce((a,e)=>a+(+e.amount||0),0);
   const td=isCur?fl.filter(e=>e.date===todayS).reduce((a,e)=>a+(+e.amount||0),0):0,allow=fd*passed,diff=allow-fs,avg=passed?fs/passed:0;
