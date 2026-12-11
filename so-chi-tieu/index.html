@@ -197,6 +197,7 @@ const CATS=[
  {k:"giupviec",n:"Giúp việc",c:"#0891b2",flex:0},
  {k:"trano",n:"Trả nợ, thẻ tín dụng",c:"#64748b",flex:0},
  {k:"khac",n:"Khác",c:"#94a3b8",flex:.5}];
+const FOOD=new Set(["cho","an","cafe"]);
 const CM=Object.fromEntries(CATS.map(c=>[c.k,c]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -233,7 +234,10 @@ function render(){
  const{t,r,list}=sums(month),prev=sums(addM(month,-1));
  const plan=plans[month]||{},budget=+plan.budget||+settings.budget||0,income=+settings.income||0,goal=+settings.goal||1500000;
  const days=dim(month),passed=month===curM?now.getDate():month<curM?days:0;
- const fc=passed?t/passed*days:0,isCur=month===curM;
+ const isCur=month===curM,remain=isCur?days-passed:0,fdl=+settings.foodDaily||0;
+ const fcat={};for(const e of list)if(FOOD.has(e.cat)&&!e.lump)fcat[e.cat]=(fcat[e.cat]||0)+(+e.amount||0);
+ const foodT=Object.values(fcat).reduce((a,b)=>a+b,0),foodAvg=passed?foodT/passed:0;
+ const fc=passed?t+foodAvg*remain:0,fcL=fdl&&isCur?t+fdl*remain:0;
  $("lbl").textContent=isCur?"Đã chi tháng này":"Đã chi "+mName(month).toLowerCase();
  $("total").textContent=vnd(t);
  const pct=budget?t/budget:0;
@@ -242,9 +246,9 @@ function render(){
  $("meter").querySelector("u")?.remove();
  if(budget&&isCur&&fc>t){const u=document.createElement("u");u.style.left=Math.min(99,fc/budget*100)+"%";u.title="Dự báo cuối tháng";$("meter").appendChild(u)}
  $("msubL").textContent=budget?`${Math.round(pct*100)}% ngân sách ${short(budget)}`:"Chưa đặt ngân sách";
- $("msubR").textContent=isCur&&fc?`Dự báo cả tháng: ${short(fc)}`:`${list.length} khoản`;
+ $("msubR").textContent=isCur&&fc?`Dự báo cả tháng: ${short(fc)}`+(fcL?` · giữ ${short(fdl)}/ngày: ${short(fcL)}`:""):`${list.length} khoản`;
  const left=budget-t,perDay=isCur&&budget?left/Math.max(1,days-passed+1):0;
- const k=[["Mỗi ngày",passed?short(t/passed):"–"],
+ const k=[["Tiền ăn/ngày",passed?short(foodAvg):"–"],
   isCur&&budget?["Nên chi/ngày",left>0?short(perDay):"0 đ"]:["Tháng trước",prev.t?short(prev.t):"–"],
   budget?[left>=0?"Còn được chi":"Đã vượt",short(Math.abs(left))]:["Ngân sách","Chưa đặt"],
   ["Thu − chi",income?short(income-t):"–"]];
@@ -262,14 +266,14 @@ function render(){
   return `<div class="day"><span>${d===todayS?"Hôm nay":"Ngày "+(+dd)+"/"+(+mo)}</span><span>${esc(vnd(s))}</span></div>`+its.map(e=>{const c=CM[e.cat]||CM.khac;
    return `<div class="it"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span></span><span class="a">−${esc(vnd(e.amount))}</span><button class="x${armed===e.id?" arm":""}" data-del="${esc(e.id)}" aria-label="Xóa khoản này">${armed===e.id?"Xóa?":"✕"}</button></div>`}).join("")}).join("")||`<div class="empty">Trống. Ghi khoản đầu tiên ở trên, hoặc nhắn cho Claude.</div>`;
 
- const base=isCur?Object.fromEntries(Object.entries(r).map(([k,v])=>[k,passed?v/passed*days:v])):r;
+ const base={...r};if(isCur&&passed)for(const k in fcat)base[k]=(r[k]||0)+fcat[k]/passed*remain;
  const baseT=Object.values(base).reduce((a,b)=>a+b,0);
  let need=goal,cuts=[];
  for(const c of CATS.filter(c=>c.flex>0&&base[c.k]).sort((a,b)=>base[b.k]*b.flex-base[a.k]*a.flex)){if(need<=0)break;
   const cut=Math.min(need,Math.round(base[c.k]*.35*c.flex/10000)*10000);if(cut>=10000){cuts.push([c,base[c.k],cut]);need-=cut}}
  const got=goal-Math.max(0,need),flexT=CATS.filter(c=>c.flex>=.5).reduce((a,c)=>a+(r[c.k]||0),0);
  $("advice").innerHTML=!list.length?`<div class="empty">Khi có khoản chi, mục này tự đề xuất hạn mức để bạn để dành thêm <b>${esc(short(goal))}</b> mỗi tháng.</div>`:
-  `<p style="margin-top:0">${isCur?"Giữ nhịp này, cả tháng sẽ chi khoảng ":"Cả tháng đã chi "}<b class="nw">${esc(vnd(baseT))}</b>. Các khoản co giãn được chiếm <b>${t?Math.round(flexT/t*100):0}%</b>.</p>`+
+  `<p style="margin-top:0">${isCur?"Khoản cố định giữ nguyên, tiền ăn giữ nhịp hiện tại, cả tháng sẽ chi khoảng ":"Cả tháng đã chi "}<b class="nw">${esc(vnd(baseT))}</b>. Các khoản co giãn được chiếm <b>${t?Math.round(flexT/t*100):0}%</b>.</p>`+
   (cuts.length?cuts.map(([c,b,cut])=>`<div class="cut"><span>${esc(c.n)}</span><span class="nw">${esc(short(b))} → <b>${esc(short(b-cut))}</b></span></div>`).join(""):"<p class='mut'>Chưa đủ dữ liệu ở các mục co giãn.</p>")+
   `<div class="hl">${got>=goal?`Làm theo, bạn để dành thêm <span class="save">${esc(vnd(got))}</span> mỗi tháng.`:`Mới cắt được <span class="save">${esc(vnd(got))}</span>. Phần còn lại cần xem lại khoản cố định: gói cước, đăng ký, xăng xe.`}</div>`;
 
