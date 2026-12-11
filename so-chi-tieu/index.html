@@ -147,6 +147,22 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
     <section class="card" id="todayCard"><div class="fhead"><h2 style="margin:0" id="tdH">Hôm nay</h2><b class="tdsum nw" id="tdSum">0 đ</b></div><div id="today"></div></section>
     <section class="card"><div class="fhead"><h2 style="margin:0" id="ydH">Hôm qua</h2><b class="tdsum nw" id="ydSum">0 đ</b></div><div id="yday"></div></section>
   </div>
+
+  <section class="card">
+    <h2>Gợi ý tiết kiệm</h2>
+    <div id="advice"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="planH">Kế hoạch tháng sau</h2>
+    <div id="plan"></div>
+  </section>
+
+  <section class="card full">
+    <button type="button" class="tog" id="listTog" aria-expanded="false" aria-controls="list"><span>Các khoản đã chi</span><span class="mut sm" id="listTogT">Hiện ▾</span></button>
+    <div id="list" hidden></div>
+  </section>
+
   <section class="card full">
     <h2>Ghi khoản chi</h2>
     <form id="f">
@@ -174,21 +190,6 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
         <button type="submit" style="width:100%">Lưu cài đặt</button>
       </form>
     </details>
-  </section>
-
-  <section class="card">
-    <h2>Gợi ý tiết kiệm</h2>
-    <div id="advice"></div>
-  </section>
-
-  <section class="card">
-    <h2 id="planH">Kế hoạch tháng sau</h2>
-    <div id="plan"></div>
-  </section>
-
-  <section class="card full">
-    <button type="button" class="tog" id="listTog" aria-expanded="false" aria-controls="list"><span>Các khoản đã chi</span><span class="mut sm" id="listTogT">Hiện ▾</span></button>
-    <div id="list" hidden></div>
   </section>
 </main>
 
