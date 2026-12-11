@@ -81,6 +81,8 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
 .chev{color:var(--mut);font-size:12px}
 .cdet{margin:2px 0 8px 20px;padding:6px 0 2px;border-left:2px solid var(--line);padding-left:12px}
 .crow{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;padding:5px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.cday{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:6px 10px;border-radius:8px;background:var(--soft);font-size:14px;font-weight:700}
+.cdet .crow{grid-template-columns:.4em minmax(0,1fr) auto}
 .ctot{border:0;font-weight:700;color:var(--mut)}
 .cat .d{width:10px;height:10px;border-radius:50%}
 .cat .bar{grid-column:2/-1;height:7px;border-radius:4px;background:var(--soft);position:relative}
@@ -259,7 +261,8 @@ function render(){
  $("cats").innerHTML=rows.length?`<div class="donut">${donut(rows,r,t)}<div>`+rows.map(c=>{const v=r[c.k]||0,cap=+caps[c.k]||0,over=cap&&v>cap;
   const op=openCat===c.k,its=op?list.filter(e=>(CM[e.cat]?e.cat:"khac")===c.k).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)):[];
   return `<button type="button" class="cat" data-cat="${c.k}" aria-expanded="${op}"><span class="d" style="background:${c.c}"></span><span>${esc(c.n)} <span class="chev">${op?"▴":"▾"}</span></span><b style="${over?"color:var(--bad)":""}"><span class="pct">${pc(v,t)}</span>${esc(short(v))}${cap?`<span class="mut sm" style="font-weight:500"> / ${esc(short(cap))}</span>`:""}</b><div class="bar"><i style="width:${v/mx*100}%;background:${c.c}"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:""}</div></button>`+
-  (op?`<div class="cdet">${its.length?its.map(e=>{const[,mo,dd]=String(e.date).split("-");return `<div class="crow"><span class="mut nw">${+dd}/${+mo}</span><span>${esc(e.note||c.n)}</span><b class="nw">${esc(vnd(e.amount))}</b></div>`}).join(""):`<div class="mut sm">Không có khoản nào.</div>`}<div class="crow ctot"><span></span><span>${its.length} khoản</span><b class="nw">${esc(vnd(v))}</b></div></div>`:"")}).join("")+`</div></div>`+(Object.keys(caps).length?`<p class="sm mut" style="margin:10px 0 0">Vạch đậm trên mỗi thanh là hạn mức trong kế hoạch.</p>`:""):`<div class="empty">Chưa có khoản chi nào trong ${esc(mName(month).toLowerCase())}.</div>`;
+  (op?`<div class="cdet">${its.length?[...new Set(its.map(e=>e.date))].map(d=>{const g=its.filter(e=>e.date===d),gs=g.reduce((a,e)=>a+(+e.amount||0),0),[,mo,dd]=String(d).split("-");
+   return `<div class="cday"><span>${d===todayS?"Hôm nay":"Ngày "+(+dd)+"/"+(+mo)}</span><b class="nw">${esc(vnd(gs))}</b></div>`+g.map(e=>`<div class="crow"><span></span><span>${esc(e.note||c.n)}${e.lump?' <span class="mut sm">(không tính vào ngày)</span>':""}</span><span class="nw">${esc(vnd(e.amount))}</span></div>`).join("")}).join(""):`<div class="mut sm">Không có khoản nào.</div>`}<div class="crow ctot"><span></span><span>Cả tháng · ${its.length} khoản</span><b class="nw">${esc(vnd(v))}</b></div></div>`:"")}).join("")+`</div></div>`+(Object.keys(caps).length?`<p class="sm mut" style="margin:10px 0 0">Vạch đậm trên mỗi thanh là hạn mức trong kế hoạch.</p>`:""):`<div class="empty">Chưa có khoản chi nào trong ${esc(mName(month).toLowerCase())}.</div>`;
 
  const byDay={};for(const e of list)(byDay[e.date]=byDay[e.date]||[]).push(e);
  $("list").innerHTML=Object.keys(byDay).sort().reverse().map(d=>{const its=byDay[d].sort((a,b)=>(b.ts||0)-(a.ts||0)),s=its.reduce((x,e)=>x+(+e.amount||0),0);const[,mo,dd]=d.split("-");
