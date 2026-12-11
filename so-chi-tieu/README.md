@@ -1,0 +1,13 @@
+# Sổ chi tiêu
+
+Trang web theo dõi chi tiêu hằng ngày, tổng kết cuối tháng và gợi ý tiết kiệm 1–2 triệu/tháng.
+
+- Trang chạy: https://claude.ai/artifact/QBoTyCGJJ7knJJpfMEyVSY (chỉ chủ sở hữu xem được)
+- Mã artifact (slug): `bbc4430e-96ef-4597-a2ab-f91f79473ac9`
+
+## Dữ liệu (kho `db` của artifact)
+- `expenses/<id>`: `{date: "YYYY-MM-DD", amount: số VND, cat, note, ts, src}`
+- `config/settings`: `{income, budget, goal}`
+- `plans/<YYYY-MM>`: `{text, budget, caps: {<cat>: hạn mức}}`: kế hoạch Claude viết cho tháng đó
+
+Mã danh mục: an, cho, cafe, dilai, hoadon, muasam, giaitri, suckhoe, giadinh, hieuhi, hoctap, khac.
