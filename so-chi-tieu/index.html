@@ -4,145 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sổ chi tiêu</title>
-<meta name="claude:search" content="Sổ chi tiêu cá nhân theo tháng: ghi từng khoản chi theo danh mục, xem tổng chi so với ngân sách, dự báo cuối tháng và biểu đồ theo danh mục. Trang gợi ý cắt giảm để tiết kiệm mỗi tháng và hiện kế hoạch chi tiêu cho tháng sau. Giống một ứng dụng quản lý chi tiêu hay sổ thu chi gia đình.">
+<meta name="claude:search" content="Sổ chi tiêu cá nhân theo tháng: ghi từng khoản chi theo danh mục, xem tổng chi so với ngân sách, dự báo cuối tháng và biểu đồ tròn theo danh mục. Trang gợi ý cắt giảm để tiết kiệm mỗi tháng và hiện kế hoạch chi tiêu cho tháng sau. Giống một ứng dụng ví điện tử hay sổ thu chi gia đình, tông xanh lá tươi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, practical money tool in Vietnamese; the finding first, then what to do.
-   IDEA: a fresh garden ledger: money kept is growth, the budget line is the fence.
-   PICTURE: a large horizontal gauge of month spend vs budget with a forecast marker, then colour-coded category bars.
-   COLOUR and TYPE: fresh leaf green on mint-white (deep forest at night), amber and red only for warnings; Red Hat Display 800 + Red Hat Text.
-   LAYOUT: gauge band first, add form + categories side by side, advice and plan, then the list. */
+/* VOICE: friendly, upbeat Vietnamese money app; the number first, then what to do.
+   IDEA: a mobile wallet app: one vivid green balance card, then tidy white cards.
+   PICTURE: the green hero card with a big total, budget meter and forecast; a donut of categories below.
+   COLOUR and TYPE: fresh leaf green gradient, white cards on soft mint-grey; Be Vietnam Pro 800 for figures.
+   LAYOUT: hero card full width, then a two-column card grid that stacks on phones. */
 :root{color-scheme:light dark;
---bg:light-dark(#f4fcf1,#0b2212);--bg2:light-dark(#e2f6da,#10301a);--bg3:light-dark(#ffffff,#173f22);
---ink:light-dark(#0f2d15,#ebfbe6);--mut:light-dark(#4d6d52,#9fcca4);--line:light-dark(#c9e7c0,#25553a);
---g:light-dark(#1fae4f,#3ddc6e);--gtxt:light-dark(#ffffff,#06210f);
---c1:#b6f26b;--c2:#2fd46a;--c3:light-dark(#c98a00,#f7c948);--c4:#e5482f;--ok:light-dark(#178a3e,#5fe58a)}
+--bg:light-dark(#eef5ee,#0b1510);--card:light-dark(#ffffff,#14231a);--ink:light-dark(#10291a,#e9f7ee);
+--mut:light-dark(#5f7768,#94b3a0);--line:light-dark(#e3ece5,#22382a);--soft:light-dark(#f3f8f3,#1a2d21);
+--g:#16a34a;--g2:#22c55e;--lime:#a3e635;--bad:#ef4444}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px;margin-bottom:14px}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.alt{background:var(--bg2)}
-.hero{background:linear-gradient(160deg,var(--bg2),var(--bg) 70%)}
-h1,.big{color:light-dark(#137a36,#7cf09f)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px)}
+h2{font-size:19px;font-weight:800;margin:0 0 14px;line-height:1.2}
 .mut{color:var(--mut)}.sm{font-size:14px}.nw{white-space:nowrap}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
-.mnav{display:flex;gap:8px;align-items:center}
-button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
-button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);cursor:pointer}
-button:hover{border-color:var(--g)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
-button.pri{background:var(--g);color:var(--gtxt);border:0;font-weight:700}
-input,select,textarea{min-height:44px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
-label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
-.big{font-size:clamp(40px,8vw,76px);letter-spacing:-.01em}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin-top:22px}
-.kpi b{display:block;font:800 26px/1.15 "Red Hat Display",sans-serif;text-wrap:balance}
-.gauge{position:relative;height:56px;border-radius:12px;background:var(--bg3);margin-top:22px;overflow:visible}
-.gfill{position:absolute;inset:0 auto 0 0;border-radius:12px;background:linear-gradient(90deg,var(--c1),var(--c2) 60%,#f7c948 82%,var(--c4));transition:width .6s}
-.gmark{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--ink);border-radius:2px}
-.gmark span{position:absolute;top:100%;transform:translateX(-50%);font-size:13px;white-space:nowrap;margin-top:4px;color:var(--mut)}
-.gmark.fc{background:var(--c3)}.gmark.fc span{top:auto;bottom:100%;margin:0 0 4px;color:var(--c3)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,4vw,56px)}
-@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
-form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
-.cat{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.bar{height:14px;border-radius:7px;background:var(--bg3);position:relative}
-.bar i{position:absolute;inset:0 auto 0 0;border-radius:7px}
-.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.7}
-.day{margin-top:18px;font-weight:700;display:flex;justify-content:space-between;color:var(--mut);font-size:14px;border-bottom:1px solid var(--line);padding-bottom:4px}
-.it{display:grid;grid-template-columns:12px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:6px 0}
-.dot{width:12px;height:12px;border-radius:50%}
-.it .amt{font-weight:700;white-space:nowrap;text-align:right}
-.x{min-height:36px;padding:0;width:44px;background:none;border-color:transparent;color:var(--mut)}
-.x.arm{color:var(--c4);border-color:var(--c4)}
-.adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
-.card{background:var(--bg3);border-radius:14px;padding:20px}
-.cut{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+button,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--soft);cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+input{min-height:46px;width:100%;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+input:focus{border-color:var(--g2);outline:none}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 5px;font-weight:500}
+.hero{padding:18px 0 0}
+.hc{position:relative;overflow:hidden;border-radius:28px;color:#fff;padding:clamp(20px,4vw,36px);
+background:radial-gradient(120% 140% at 100% 0%,#bef264 0%,rgba(190,242,100,0) 45%),linear-gradient(135deg,#15803d 0%,#16a34a 45%,#22c55e 100%);
+box-shadow:0 18px 40px -18px rgba(22,163,74,.7)}
+.hc::after{content:"";position:absolute;right:-60px;bottom:-90px;width:260px;height:260px;border-radius:50%;border:38px solid rgba(255,255,255,.08)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
+.brand i{width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-style:normal}
+.mnav{display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.16);border-radius:14px;padding:4px}
+.mnav button{background:transparent;color:#fff;min-width:44px;padding:0 10px}
+.mnav button:hover{background:rgba(255,255,255,.18)}
+.mnav b{font-size:15px;padding:0 6px;white-space:nowrap}
+.lbl{margin:22px 0 2px;opacity:.9;font-size:15px;position:relative;z-index:1}
+.big{font-size:clamp(40px,9vw,68px);font-weight:800;line-height:1.05;letter-spacing:-.02em;white-space:nowrap;position:relative;z-index:1}
+.meter{position:relative;z-index:1;margin:18px 0 6px;height:12px;border-radius:6px;background:rgba(255,255,255,.25)}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:#fff;transition:width .6s}
+.meter i.over{background:#fde047}
+.meter u{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:#fde047}
+.msub{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;opacity:.95;position:relative;z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px;position:relative;z-index:1}
+.kpi{background:rgba(255,255,255,.15);border-radius:16px;padding:12px 14px}
+.kpi span{font-size:13px;opacity:.9;display:block}.kpi b{font-size:19px;font-weight:800;display:block;line-height:1.25}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.status{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--card);font-size:14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding-top:18px;padding-bottom:40px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,26px);box-shadow:0 1px 2px rgba(16,41,26,.05),0 8px 24px rgba(16,41,26,.06)}
+.full{grid-column:1/-1}
+.amt{font-size:30px;font-weight:800;min-height:62px;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:999px;background:var(--soft);font-weight:500;font-size:14px;border:1.5px solid transparent}
+.chip .d{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed=true]{background:light-dark(#dcfce7,#14532d);border-color:var(--g2);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;margin-bottom:14px}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.go{width:100%;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-weight:800;min-height:50px;border-radius:14px;box-shadow:0 8px 18px -8px rgba(22,163,74,.8)}
+.go:active{transform:translateY(1px)}
+.msg{font-size:14px;color:var(--mut);margin:10px 0 0}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+@media(max-width:480px){.three{grid-template-columns:minmax(0,1fr)}}
+.donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:480px){.donut{grid-template-columns:minmax(0,1fr)}.donut svg{margin:auto}}
+.donut svg{width:150px;height:150px;display:block}
+.cat{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0}
+.cat .d{width:10px;height:10px;border-radius:50%}
+.cat .bar{grid-column:2/-1;height:7px;border-radius:4px;background:var(--soft);position:relative}
+.cat .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.cat .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.cat b{white-space:nowrap}
+.cut{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.save{color:var(--g);font-weight:800}
+.hl{background:light-dark(#f0fdf4,#10301c);border-radius:16px;padding:14px 16px;margin-top:12px}
 .plan{white-space:pre-wrap}
-.note{padding:10px 14px;border-radius:10px;background:var(--bg3);margin-bottom:16px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9}
-.toast button{background:none;color:var(--bg);border-color:var(--bg);min-height:36px}
-@media(prefers-reduced-motion:reduce){.gfill{transition:none}}
-@media(max-width:600px){.cat{grid-template-columns:minmax(0,1fr) auto}.cat .bar{grid-column:1/-1;order:3}form .row{grid-template-columns:minmax(0,1fr)}}
+.day{display:flex;justify-content:space-between;margin:16px 0 4px;font-size:13px;font-weight:700;color:var(--mut)}
+.it{display:grid;grid-template-columns:40px minmax(0,1fr) auto 40px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px}
+.it .a{font-weight:800;white-space:nowrap}
+.x{min-height:40px;width:40px;padding:0;background:none;color:var(--mut);font-size:15px}
+.x.arm{color:var(--bad);background:light-dark(#fee2e2,#3b1414);width:auto;padding:0 10px;font-size:13px}
+.empty{text-align:center;padding:24px 8px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#10291a;color:#fff;padding:8px 10px 8px 16px;border-radius:14px;display:none;gap:10px;align-items:center;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast button{background:rgba(255,255,255,.15);color:#fff;min-height:36px}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
 </head>
 <body>
-<section class="band hero"><div class="wrap">
-  <div class="top">
-    <div><p class="mut sm" style="margin:0 0 6px">Sổ chi tiêu</p><h1 id="title">Tháng này</h1></div>
-    <div class="mnav"><button id="prev" aria-label="Tháng trước">‹</button><button id="today">Tháng hiện tại</button><button id="next" aria-label="Tháng sau">›</button></div>
+<section class="hero"><div class="wrap"><div class="hc">
+  <div class="hrow">
+    <div class="brand"><i>₫</i>Sổ chi tiêu</div>
+    <div class="mnav"><button id="prev" aria-label="Tháng trước">‹</button><b id="mlabel">Tháng này</b><button id="next" aria-label="Tháng sau">›</button></div>
   </div>
-  <div id="status" class="note sm">Đang tải dữ liệu…</div>
-  <div class="big nw" id="total">0 đ</div>
-  <div class="mut" id="sub">đã chi trong tháng</div>
-  <div class="gauge" id="gauge"><div class="gfill" id="gfill" style="width:0"></div></div>
-  <div style="height:22px"></div>
+  <p class="lbl" id="lbl">Đã chi tháng này</p>
+  <div class="big" id="total">0 đ</div>
+  <div class="meter" id="meter"><i id="mfill" style="width:0"></i></div>
+  <div class="msub"><span id="msubL">Chưa đặt ngân sách</span><span id="msubR"></span></div>
   <div class="kpis" id="kpis"></div>
+</div>
+<div class="status" id="status">Đang tải dữ liệu…</div>
 </div></section>
 
-<section class="band alt"><div class="wrap grid2">
-  <div>
+<main class="wrap grid">
+  <section class="card">
     <h2>Ghi khoản chi</h2>
     <form id="f">
-      <div class="row">
-        <div><label for="amt">Số tiền</label><input id="amt" inputmode="decimal" placeholder="vd 45k, 1.2tr, 150000" autocomplete="off" required></div>
+      <label for="amt">Số tiền</label>
+      <input id="amt" class="amt" inputmode="decimal" placeholder="45k" autocomplete="off" required>
+      <p class="sm mut" style="margin:6px 0 12px">Gõ tắt được: 45k · 1.2tr · 150000</p>
+      <label>Danh mục</label>
+      <div class="chips" id="chips" role="group" aria-label="Danh mục"></div>
+      <div class="two">
         <div><label for="date">Ngày</label><input id="date" type="date" required></div>
+        <div><label for="noteIn">Mua gì</label><input id="noteIn" placeholder="Phở sáng" autocomplete="off"></div>
       </div>
-      <div class="row">
-        <div><label for="catSel">Danh mục</label><select id="catSel"></select></div>
-        <div><label for="noteIn">Mua gì</label><input id="noteIn" placeholder="vd Phở sáng" autocomplete="off"></div>
-      </div>
-      <button class="pri" type="submit" style="width:100%">Lưu khoản chi</button>
-      <p class="mut sm" id="fmsg">Hoặc nhắn cho Claude, ví dụ “cà phê 35k” – Claude sẽ ghi vào đây.</p>
+      <button class="go" type="submit">Lưu khoản chi</button>
+      <p class="msg" id="fmsg">Hoặc nhắn cho Claude, ví dụ “cà phê 35k”: Claude sẽ ghi vào đây.</p>
     </form>
-    <h2 style="margin-top:28px">Thu nhập &amp; mục tiêu</h2>
-    <form id="sf">
-      <div class="row">
-        <div><label for="inc">Thu nhập tháng</label><input id="inc" inputmode="decimal" placeholder="vd 12tr"></div>
-        <div><label for="bud">Ngân sách chi tháng</label><input id="bud" inputmode="decimal" placeholder="vd 9tr"></div>
-      </div>
-      <div class="row">
-        <div><label for="goal">Mục tiêu tiết kiệm thêm</label><input id="goal" inputmode="decimal" placeholder="vd 1.5tr"></div>
-        <div style="align-self:end"><button type="submit" style="width:100%">Lưu cài đặt</button></div>
-      </div>
-    </form>
-  </div>
-  <div>
-    <h2>Theo danh mục</h2>
-    <p class="mut sm" style="margin-top:-8px">Vạch đậm là hạn mức của danh mục trong kế hoạch tháng (nếu có).</p>
+    <details id="setd">
+      <summary>Thu nhập, ngân sách &amp; mục tiêu</summary>
+      <form id="sf">
+        <div class="three">
+          <div><label for="inc">Thu nhập tháng</label><input id="inc" inputmode="decimal" placeholder="12tr"></div>
+          <div><label for="bud">Ngân sách chi</label><input id="bud" inputmode="decimal" placeholder="9tr"></div>
+          <div><label for="goal">Muốn để dành thêm</label><input id="goal" inputmode="decimal" placeholder="1.5tr"></div>
+        </div>
+        <button type="submit" style="width:100%">Lưu cài đặt</button>
+      </form>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Chi theo danh mục</h2>
     <div id="cats"></div>
-  </div>
-</div></section>
+  </section>
 
-<section class="band"><div class="wrap grid2">
-  <div><h2>Tổng kết &amp; gợi ý tiết kiệm</h2><div id="advice"></div></div>
-  <div><h2 id="planH">Kế hoạch tháng</h2><div id="plan" class="card"></div></div>
-</div></section>
+  <section class="card">
+    <h2>Gợi ý tiết kiệm</h2>
+    <div id="advice"></div>
+  </section>
 
-<section class="band alt"><div class="wrap">
-  <h2>Chi tiết các khoản</h2>
-  <div id="list"></div>
-</div></section>
+  <section class="card">
+    <h2 id="planH">Kế hoạch tháng sau</h2>
+    <div id="plan"></div>
+  </section>
+
+  <section class="card full">
+    <h2>Các khoản đã chi</h2>
+    <div id="list"></div>
+  </section>
+</main>
 
 <div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Hoàn tác</button></div>
 
 <script>
 {
 const CATS=[
- {k:"an",n:"Ăn uống ngoài",c:"#e8452c",flex:1},
- {k:"cho",n:"Đi chợ, siêu thị",c:"#f29a3c",flex:.15},
- {k:"cafe",n:"Cà phê, trà sữa",c:"#e8c13a",flex:1},
- {k:"dilai",n:"Đi lại, xăng xe",c:"#9be38a",flex:.1},
- {k:"hoadon",n:"Nhà, điện nước, mạng",c:"#4fc1c6",flex:.05},
- {k:"muasam",n:"Mua sắm",c:"#c77dff",flex:1},
- {k:"giaitri",n:"Giải trí",c:"#ff8fa3",flex:1},
- {k:"suckhoe",n:"Sức khỏe",c:"#7ab8ff",flex:0},
- {k:"giadinh",n:"Gia đình, con cái",c:"#5b7cfa",flex:.1},
- {k:"hieuhi",n:"Hiếu hỉ, quà tặng",c:"#b08968",flex:.5},
- {k:"hoctap",n:"Học tập",c:"#5ee0b0",flex:0},
- {k:"khac",n:"Khác",c:"#8fa894",flex:.5}];
+ {k:"an",n:"Ăn uống ngoài",c:"#ef4444",flex:1},
+ {k:"cho",n:"Đi chợ, siêu thị",c:"#f97316",flex:.15},
+ {k:"cafe",n:"Cà phê, trà sữa",c:"#eab308",flex:1},
+ {k:"dilai",n:"Đi lại, xăng xe",c:"#84cc16",flex:.1},
+ {k:"hoadon",n:"Nhà, điện nước, mạng",c:"#14b8a6",flex:.05},
+ {k:"muasam",n:"Mua sắm",c:"#a855f7",flex:1},
+ {k:"giaitri",n:"Giải trí",c:"#ec4899",flex:1},
+ {k:"suckhoe",n:"Sức khỏe",c:"#0ea5e9",flex:0},
+ {k:"giadinh",n:"Gia đình, con cái",c:"#6366f1",flex:.1},
+ {k:"hieuhi",n:"Hiếu hỉ, quà tặng",c:"#b45309",flex:.5},
+ {k:"hoctap",n:"Học tập",c:"#10b981",flex:0},
+ {k:"khac",n:"Khác",c:"#94a3b8",flex:.5}];
 const CM=Object.fromEntries(CATS.map(c=>[c.k,c]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -159,71 +194,75 @@ function parseAmt(s){s=String(s||"").toLowerCase().replace(/\s|đ|vnd|d$/g,"");i
  let mul=1;if(/(tr|triệu|trieu|m)$/.test(s)){mul=1e6;s=s.replace(/(tr|triệu|trieu|m)$/,"")}else if(/(k|nghìn|nghin|ngàn)$/.test(s)){mul=1e3;s=s.replace(/(k|nghìn|nghin|ngàn)$/,"")}
  if(mul>1)s=s.replace(",",".");else s=s.replace(/[.,]/g,"");const v=parseFloat(s)*mul;return isFinite(v)&&v>0?Math.round(v):NaN}
 
-let exps=[],settings={},plans={},month=location.hash.match(/^#m-(\d{4}-\d{2})$/)?.[1]||curM,db=null,armed=null,undoData=null,tt=null;
-$("catSel").innerHTML=CATS.map(c=>`<option value="${c.k}">${esc(c.n)}</option>`).join("");
+let exps=[],settings={},plans={},month=location.hash.match(/^#m-(\d{4}-\d{2})$/)?.[1]||curM,db=null,armed=null,undoData=null,tt=null,selCat="an";
+$("chips").innerHTML=CATS.map(c=>`<button type="button" class="chip" data-k="${c.k}" aria-pressed="${c.k===selCat}"><span class="d" style="background:${c.c}"></span>${esc(c.n)}</button>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;selCat=b.dataset.k;for(const x of $("chips").children)x.setAttribute("aria-pressed",x.dataset.k===selCat)});
 $("date").value=todayS;
 
 function sums(m){const r={},list=exps.filter(e=>String(e.date||"").startsWith(m));let t=0;for(const e of list){const a=+e.amount||0;t+=a;r[e.cat]=(r[e.cat]||0)+a}return{t,r,list}}
 
+function donut(rows,r,t){if(!t)return"";let a=-Math.PI/2,out="";const R=60,cx=75,cy=75,w=20;
+ for(const c of rows){const v=r[c.k]||0;if(!v)continue;const f=v/t;
+  if(f>=.999){out+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${c.c}" stroke-width="${w}"/>`;break}
+  const b=a+f*Math.PI*2,x1=cx+R*Math.cos(a),y1=cy+R*Math.sin(a),x2=cx+R*Math.cos(b),y2=cy+R*Math.sin(b);
+  out+=`<path d="M${x1.toFixed(2)} ${y1.toFixed(2)}A${R} ${R} 0 ${f>.5?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="${c.c}" stroke-width="${w}"/>`;a=b}
+ return `<svg viewBox="0 0 150 150" role="img" aria-label="Biểu đồ tròn chi theo danh mục">${out}<text x="75" y="70" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">Tổng</text><text x="75" y="89" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${esc(short(t))}</text></svg>`}
+
 function render(){
- $("title").textContent=mName(month)+(month===curM?" – đang diễn ra":"");
+ $("mlabel").textContent=mName(month);
  const{t,r,list}=sums(month),prev=sums(addM(month,-1));
  const plan=plans[month]||{},budget=+plan.budget||+settings.budget||0,income=+settings.income||0,goal=+settings.goal||1500000;
  const days=dim(month),passed=month===curM?now.getDate():month<curM?days:0;
- const fc=passed?t/passed*days:0;
+ const fc=passed?t/passed*days:0,isCur=month===curM;
+ $("lbl").textContent=isCur?"Đã chi tháng này":"Đã chi "+mName(month).toLowerCase();
  $("total").textContent=vnd(t);
- $("sub").textContent=budget?`đã chi trên ngân sách ${vnd(budget)} · ${list.length} khoản`:`đã chi trong tháng · ${list.length} khoản · hãy đặt ngân sách bên dưới`;
- const scale=Math.max(budget,fc,t,1)*1.08;
- $("gfill").style.width=(t/scale*100)+"%";
- $("gauge").querySelectorAll(".gmark").forEach(x=>x.remove());
- const mk=(v,cls,txt)=>{const d=document.createElement("div");d.className="gmark "+cls;d.style.left=Math.min(99.5,v/scale*100)+"%";const s=document.createElement("span");s.textContent=txt;d.appendChild(s);$("gauge").appendChild(d)};
- if(budget)mk(budget,"","Ngân sách "+short(budget));
- if(month===curM&&fc>t)mk(fc,"fc","Dự báo "+short(fc));
- const left=budget-t,perDay=month===curM&&budget?left/Math.max(1,days-passed+1):0;
- const k=[["Trung bình mỗi ngày",passed?vnd(t/passed):"–"],
-  month===curM?["Dự báo cuối tháng",vnd(fc)]:["So với tháng trước",prev.t?(t>=prev.t?"+":"−")+vnd(Math.abs(t-prev.t)):"–"],
-  budget?[left>=0?"Còn được chi":"Đã vượt ngân sách",vnd(Math.abs(left))]:["Ngân sách","Chưa đặt"],
-  month===curM&&budget?["Mỗi ngày còn lại nên chi tối đa",left>0?vnd(perDay):"0 đ"]:["Thu nhập − chi",income?vnd(income-t):"Chưa nhập thu nhập"]];
- $("kpis").innerHTML=k.map(([a,b])=>`<div class="kpi"><span class="mut sm">${esc(a)}</span><b>${esc(b)}</b></div>`).join("");
+ const pct=budget?t/budget:0;
+ $("mfill").style.width=budget?Math.min(100,pct*100)+"%":"0";
+ $("mfill").className=pct>1?"over":"";
+ $("meter").querySelector("u")?.remove();
+ if(budget&&isCur&&fc>t){const u=document.createElement("u");u.style.left=Math.min(99,fc/budget*100)+"%";u.title="Dự báo cuối tháng";$("meter").appendChild(u)}
+ $("msubL").textContent=budget?`${Math.round(pct*100)}% ngân sách ${short(budget)}`:"Chưa đặt ngân sách";
+ $("msubR").textContent=isCur&&fc?`Dự báo cả tháng: ${short(fc)}`:`${list.length} khoản`;
+ const left=budget-t,perDay=isCur&&budget?left/Math.max(1,days-passed+1):0;
+ const k=[["Mỗi ngày",passed?short(t/passed):"–"],
+  isCur&&budget?["Nên chi/ngày",left>0?short(perDay):"0 đ"]:["Tháng trước",prev.t?short(prev.t):"–"],
+  budget?[left>=0?"Còn được chi":"Đã vượt",short(Math.abs(left))]:["Ngân sách","Chưa đặt"],
+  ["Thu − chi",income?short(income-t):"–"]];
+ $("kpis").innerHTML=k.map(([a,b])=>`<div class="kpi"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("");
 
  const caps=plan.caps||{},rows=CATS.filter(c=>r[c.k]||caps[c.k]).sort((a,b)=>(r[b.k]||0)-(r[a.k]||0));
  const mx=Math.max(1,...rows.map(c=>Math.max(r[c.k]||0,+caps[c.k]||0)));
- $("cats").innerHTML=rows.length?rows.map(c=>{const v=r[c.k]||0,cap=+caps[c.k]||0,over=cap&&v>cap;
-  return `<div class="cat"><span>${esc(c.n)}</span><div class="bar"><i style="width:${v/mx*100}%;background:${c.c}"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:""}</div><span class="nw" style="font-weight:700;${over?"color:var(--c4)":""}">${esc(short(v))}${cap?`<span class="mut" style="font-weight:400"> / ${esc(short(cap))}</span>`:""}</span></div>`}).join(""):`<p class="mut">Chưa có khoản chi nào trong ${esc(mName(month).toLowerCase())}.</p>`;
+ $("cats").innerHTML=rows.length?`<div class="donut">${donut(rows,r,t)}<div>`+rows.map(c=>{const v=r[c.k]||0,cap=+caps[c.k]||0,over=cap&&v>cap;
+  return `<div class="cat"><span class="d" style="background:${c.c}"></span><span>${esc(c.n)}</span><b style="${over?"color:var(--bad)":""}">${esc(short(v))}${cap?`<span class="mut sm" style="font-weight:500"> / ${esc(short(cap))}</span>`:""}</b><div class="bar"><i style="width:${v/mx*100}%;background:${c.c}"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:""}</div></div>`}).join("")+`</div></div>`+(Object.keys(caps).length?`<p class="sm mut" style="margin:10px 0 0">Vạch đậm trên mỗi thanh là hạn mức trong kế hoạch.</p>`:""):`<div class="empty">Chưa có khoản chi nào trong ${esc(mName(month).toLowerCase())}.</div>`;
 
  const byDay={};for(const e of list)(byDay[e.date]=byDay[e.date]||[]).push(e);
- $("list").innerHTML=Object.keys(byDay).sort().reverse().map(d=>{const its=byDay[d].sort((a,b)=>(b.ts||0)-(a.ts||0)),s=its.reduce((x,e)=>x+(+e.amount||0),0);const[y,mo,dd]=d.split("-");
-  return `<div class="day"><span>Ngày ${+dd}/${+mo}</span><span>${esc(vnd(s))}</span></div>`+its.map(e=>{const c=CM[e.cat]||CM.khac;
-   return `<div class="it"><span class="dot" style="background:${c.c}"></span><span>${esc(e.note||c.n)} <span class="mut sm">· ${esc(c.n)}</span></span><span class="amt">${esc(vnd(e.amount))}</span><button class="x${armed===e.id?" arm":""}" data-del="${esc(e.id)}" aria-label="Xóa khoản này">${armed===e.id?"Xóa?":"✕"}</button></div>`}).join("")}).join("")||`<p class="mut">Trống. Ghi khoản đầu tiên ở trên, hoặc nhắn cho Claude.</p>`;
+ $("list").innerHTML=Object.keys(byDay).sort().reverse().map(d=>{const its=byDay[d].sort((a,b)=>(b.ts||0)-(a.ts||0)),s=its.reduce((x,e)=>x+(+e.amount||0),0);const[,mo,dd]=d.split("-");
+  return `<div class="day"><span>${d===todayS?"Hôm nay":"Ngày "+(+dd)+"/"+(+mo)}</span><span>${esc(vnd(s))}</span></div>`+its.map(e=>{const c=CM[e.cat]||CM.khac;
+   return `<div class="it"><span class="ic" style="background:${c.c}22;color:${c.c}">${esc(c.n[0])}</span><span>${esc(e.note||c.n)}<br><span class="mut sm">${esc(c.n)}</span></span><span class="a">−${esc(vnd(e.amount))}</span><button class="x${armed===e.id?" arm":""}" data-del="${esc(e.id)}" aria-label="Xóa khoản này">${armed===e.id?"Xóa?":"✕"}</button></div>`}).join("")}).join("")||`<div class="empty">Trống. Ghi khoản đầu tiên ở trên, hoặc nhắn cho Claude.</div>`;
 
- // advice
- const base=month===curM?Object.fromEntries(Object.entries(r).map(([k,v])=>[k,passed?v/passed*days:v])):r;
+ const base=isCur?Object.fromEntries(Object.entries(r).map(([k,v])=>[k,passed?v/passed*days:v])):r;
  const baseT=Object.values(base).reduce((a,b)=>a+b,0);
  let need=goal,cuts=[];
  for(const c of CATS.filter(c=>c.flex>0&&base[c.k]).sort((a,b)=>base[b.k]*b.flex-base[a.k]*a.flex)){if(need<=0)break;
-  const cut=Math.min(need,Math.round(base[c.k]*Math.min(.35,.35*c.flex)/10000)*10000);if(cut>=10000){cuts.push([c,base[c.k],cut]);need-=cut}}
+  const cut=Math.min(need,Math.round(base[c.k]*.35*c.flex/10000)*10000);if(cut>=10000){cuts.push([c,base[c.k],cut]);need-=cut}}
  const got=goal-Math.max(0,need),flexT=CATS.filter(c=>c.flex>=.5).reduce((a,c)=>a+(r[c.k]||0),0);
- let h="";
- if(!list.length)h=`<p class="mut">Khi có khoản chi, phần này sẽ tự tổng kết và đề xuất mức cắt giảm để tiết kiệm ${esc(short(goal))} cho tháng sau.</p>`;
- else{
-  h+=`<p>${month===curM?"Nếu giữ nhịp hiện tại, cả tháng sẽ chi khoảng ":"Cả tháng đã chi "}<b class="nw">${esc(vnd(baseT))}</b>. Khoản “có thể co giãn” (ăn ngoài, cà phê, mua sắm, giải trí, quà…) chiếm <b>${t?Math.round(flexT/t*100):0}%</b>.</p>`;
-  if(prev.t)h+=`<p class="mut sm">Tháng trước chi ${esc(vnd(prev.t))}.</p>`;
-  h+=`<div class="card"><p style="margin-top:0"><b>Để dư thêm ${esc(short(goal))} tháng sau</b>, hạn mức đề xuất:</p>`+
-   (cuts.length?cuts.map(([c,b,cut])=>`<div class="cut"><span>${esc(c.n)}</span><span class="nw">${esc(short(b))} → <b>${esc(short(b-cut))}</b> <span style="color:var(--ok)">−${esc(short(cut))}</span></span></div>`).join(""):"<p class='mut'>Chưa đủ dữ liệu ở các mục co giãn.</p>")+
-   `<p class="sm" style="margin-bottom:0">${got>=goal?`Tổng cắt giảm: <b>${esc(vnd(got))}</b> – đạt mục tiêu.`:`Mới cắt được <b>${esc(vnd(got))}</b>; phần còn lại cần xem lại các khoản cố định (gói cước, đăng ký, xăng xe).`}</p></div>`;
- }
- $("advice").innerHTML=h;
+ $("advice").innerHTML=!list.length?`<div class="empty">Khi có khoản chi, mục này tự đề xuất hạn mức để bạn để dành thêm <b>${esc(short(goal))}</b> mỗi tháng.</div>`:
+  `<p style="margin-top:0">${isCur?"Giữ nhịp này, cả tháng sẽ chi khoảng ":"Cả tháng đã chi "}<b class="nw">${esc(vnd(baseT))}</b>. Các khoản co giãn được chiếm <b>${t?Math.round(flexT/t*100):0}%</b>.</p>`+
+  (cuts.length?cuts.map(([c,b,cut])=>`<div class="cut"><span>${esc(c.n)}</span><span class="nw">${esc(short(b))} → <b>${esc(short(b-cut))}</b></span></div>`).join(""):"<p class='mut'>Chưa đủ dữ liệu ở các mục co giãn.</p>")+
+  `<div class="hl">${got>=goal?`Làm theo, bạn để dành thêm <span class="save">${esc(vnd(got))}</span> mỗi tháng.`:`Mới cắt được <span class="save">${esc(vnd(got))}</span>. Phần còn lại cần xem lại khoản cố định: gói cước, đăng ký, xăng xe.`}</div>`;
 
- const nm=month===curM||month>curM?month:addM(month,1),np=plans[addM(month,1)];
+ const np=plans[addM(month,1)],cur=plans[month];
  $("planH").textContent="Kế hoạch "+mName(addM(month,1)).toLowerCase();
- const cur=plans[month];
- $("plan").innerHTML=np&&np.text?`<div class="plan">${esc(np.text)}</div>`:(cur&&cur.text?`<p class="mut sm" style="margin-top:0">Kế hoạch đang áp dụng cho ${esc(mName(month).toLowerCase())}:</p><div class="plan">${esc(cur.text)}</div>`:`<p style="margin-top:0">Cuối tháng, nhắn cho Claude <b>“tổng kết tháng”</b>. Claude sẽ đọc toàn bộ khoản chi, viết nhận xét và lập kế hoạch kèm hạn mức từng danh mục cho tháng sau vào ô này.</p><p class="mut sm" style="margin-bottom:0">Trong lúc chờ, bảng gợi ý bên cạnh được tính tự động từ số liệu thật.</p>`);
+ $("plan").innerHTML=np&&np.text?`<div class="plan">${esc(np.text)}</div>`:(cur&&cur.text?`<p class="mut sm" style="margin-top:0">Đang áp dụng cho ${esc(mName(month).toLowerCase())}:</p><div class="plan">${esc(cur.text)}</div>`:
+  `<p style="margin-top:0">Cuối tháng, nhắn cho Claude <b>“tổng kết tháng”</b>.</p><p class="mut" style="margin-bottom:0">Claude sẽ đọc lại mọi khoản chi, nhận xét và viết kế hoạch kèm hạn mức từng danh mục vào đây.</p>`);
 
  const s=settings;["inc","bud","goal"].forEach((id,i)=>{const v=[s.income,s.budget,s.goal][i];if(document.activeElement!==$(id)&&v)$(id).value=nf.format(v)});
+ if(!s.budget&&!$("setd").dataset.t)$("setd").open=true;
 }
 
 function go(m){month=m;armed=null;history.replaceState(null,"",m===curM?location.pathname+location.search:"#m-"+m);render()}
-$("prev").onclick=()=>go(addM(month,-1));$("next").onclick=()=>go(addM(month,1));$("today").onclick=()=>go(curM);
+$("prev").onclick=()=>go(addM(month,-1));$("next").onclick=()=>go(addM(month,1));
+$("setd").querySelector("summary").addEventListener("click",()=>$("setd").dataset.t=1);
 addEventListener("hashchange",()=>{const m=location.hash.match(/^#m-(\d{4}-\d{2})$/);if(m){month=m[1];render()}});
 
 function toast(msg,undo){$("tmsg").textContent=msg;$("undo").style.display=undo?"":"none";undoData=undo||null;$("toast").style.display="flex";clearTimeout(tt);tt=setTimeout(()=>$("toast").style.display="none",6000)}
@@ -232,13 +271,13 @@ $("undo").onclick=async()=>{if(!undoData||!db)return;const{id,...d}=undoData;und
 $("f").addEventListener("submit",async ev=>{ev.preventDefault();const a=parseAmt($("amt").value);
  if(!a){$("fmsg").textContent="Số tiền chưa đúng. Ví dụ: 45k, 1.2tr, 150000.";$("amt").focus();return}
  if(!db){$("fmsg").textContent="Chưa kết nối được dữ liệu, chưa lưu được.";return}
- const d={date:$("date").value||todayS,amount:a,cat:$("catSel").value,note:$("noteIn").value.trim(),ts:Date.now(),src:"web"};
- try{await db.collection("expenses").add(d);$("amt").value="";$("noteIn").value="";$("fmsg").textContent=`Đã lưu ${vnd(a)} – ${CM[d.cat].n}.`;if(!d.date.startsWith(month))go(d.date.slice(0,7));$("amt").focus()}
+ const d={date:$("date").value||todayS,amount:a,cat:selCat,note:$("noteIn").value.trim(),ts:Date.now(),src:"web"};
+ try{await db.collection("expenses").add(d);$("amt").value="";$("noteIn").value="";$("fmsg").textContent=`Đã lưu ${vnd(a)}: ${CM[d.cat].n}.`;if(!d.date.startsWith(month))go(d.date.slice(0,7));$("amt").focus()}
  catch(e){$("fmsg").textContent=e&&e.code==="quota_exceeded"?"Bộ nhớ đã đầy, hãy nhờ Claude dọn dữ liệu cũ.":"Lưu không thành công, thử lại nhé."}});
 
 $("sf").addEventListener("submit",async ev=>{ev.preventDefault();if(!db)return;
  const d={income:parseAmt($("inc").value)||0,budget:parseAmt($("bud").value)||0,goal:parseAmt($("goal").value)||1500000};
- try{await db.doc("config/settings").set(d);toast("Đã lưu cài đặt")}catch(e){toast("Không lưu được cài đặt")}});
+ try{await db.doc("config/settings").set(d);$("setd").dataset.t=1;$("setd").open=false;toast("Đã lưu cài đặt")}catch(e){toast("Không lưu được cài đặt")}});
 
 $("list").addEventListener("click",async ev=>{const b=ev.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;
  if(armed!==id){armed=id;render();return}
@@ -246,10 +285,10 @@ $("list").addEventListener("click",async ev=>{const b=ev.target.closest("[data-d
 
 render();
 (async()=>{
- db=await claude.use("db").catch(()=>null);
+ db=window.claude?await claude.use("db").catch(()=>null):null;
  if(!db){$("status").textContent="Không kết nối được kho dữ liệu. Hãy mở trang khi đã đăng nhập claude.ai.";return}
  const timer=setTimeout(()=>$("status").textContent="Chưa tải được dữ liệu, có thể đang mất mạng…",10000);
- const err=()=>{clearTimeout(timer);$("status").textContent="Mất kết nối dữ liệu. Tải lại trang sau ít phút."};
+ const err=()=>{clearTimeout(timer);$("status").style.display="";$("status").textContent="Mất kết nối dữ liệu. Tải lại trang sau ít phút."};
  db.collection("expenses").onSnapshot(s=>{exps=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){clearTimeout(timer);$("status").style.display="none"}render()},err);
  db.doc("config/settings").onSnapshot(s=>{settings=s.exists?s.data():{};render()},err);
  db.collection("plans").onSnapshot(s=>{plans=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));render()},err);
