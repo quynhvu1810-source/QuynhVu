@@ -71,10 +71,15 @@ details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
 @media(max-width:480px){.three{grid-template-columns:minmax(0,1fr)}}
-.donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:480px){.donut{grid-template-columns:minmax(0,1fr)}.donut svg{margin:auto}}
 .donut svg{width:150px;height:150px;display:block}
-.cat{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0}
+.cat{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 6px;margin:0 -6px;width:calc(100% + 12px);min-height:0;background:none;border-radius:10px;font-weight:400;text-align:start}
+.cat:hover,.cat[aria-expanded=true]{background:var(--soft)}
+.chev{color:var(--mut);font-size:12px}
+.cdet{margin:2px 0 8px 20px;padding:6px 0 2px;border-left:2px solid var(--line);padding-left:12px}
+.crow{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;padding:5px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.ctot{border:0;font-weight:700;color:var(--mut)}
 .cat .d{width:10px;height:10px;border-radius:50%}
 .cat .bar{grid-column:2/-1;height:7px;border-radius:4px;background:var(--soft);position:relative}
 .cat .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
@@ -142,6 +147,7 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
 
   <section class="card">
     <h2>Chi theo danh mục</h2>
+    <p class="sm mut" style="margin:-8px 0 10px">Bấm vào một mục để xem từng khoản chi.</p>
     <div id="cats"></div>
   </section>
 
@@ -196,7 +202,7 @@ function parseAmt(s){s=String(s||"").toLowerCase().replace(/\s|đ|vnd|d$/g,"");i
  let mul=1;if(/(tr|triệu|trieu|m)$/.test(s)){mul=1e6;s=s.replace(/(tr|triệu|trieu|m)$/,"")}else if(/(k|nghìn|nghin|ngàn)$/.test(s)){mul=1e3;s=s.replace(/(k|nghìn|nghin|ngàn)$/,"")}
  if(mul>1)s=s.replace(",",".");else s=s.replace(/[.,]/g,"");const v=parseFloat(s)*mul;return isFinite(v)&&v>0?Math.round(v):NaN}
 
-let exps=[],settings={},plans={},month=location.hash.match(/^#m-(\d{4}-\d{2})$/)?.[1]||curM,db=null,armed=null,undoData=null,tt=null,selCat="an";
+let exps=[],settings={},plans={},month=location.hash.match(/^#m-(\d{4}-\d{2})$/)?.[1]||curM,db=null,armed=null,undoData=null,tt=null,selCat="an",openCat=null;
 $("chips").innerHTML=CATS.map(c=>`<button type="button" class="chip" data-k="${c.k}" aria-pressed="${c.k===selCat}"><span class="d" style="background:${c.c}"></span>${esc(c.n)}</button>`).join("");
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;selCat=b.dataset.k;for(const x of $("chips").children)x.setAttribute("aria-pressed",x.dataset.k===selCat)});
 $("date").value=todayS;
@@ -235,7 +241,9 @@ function render(){
  const caps=plan.caps||{},rows=CATS.filter(c=>r[c.k]||caps[c.k]).sort((a,b)=>(r[b.k]||0)-(r[a.k]||0));
  const mx=Math.max(1,...rows.map(c=>Math.max(r[c.k]||0,+caps[c.k]||0)));
  $("cats").innerHTML=rows.length?`<div class="donut">${donut(rows,r,t)}<div>`+rows.map(c=>{const v=r[c.k]||0,cap=+caps[c.k]||0,over=cap&&v>cap;
-  return `<div class="cat"><span class="d" style="background:${c.c}"></span><span>${esc(c.n)}</span><b style="${over?"color:var(--bad)":""}">${esc(short(v))}${cap?`<span class="mut sm" style="font-weight:500"> / ${esc(short(cap))}</span>`:""}</b><div class="bar"><i style="width:${v/mx*100}%;background:${c.c}"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:""}</div></div>`}).join("")+`</div></div>`+(Object.keys(caps).length?`<p class="sm mut" style="margin:10px 0 0">Vạch đậm trên mỗi thanh là hạn mức trong kế hoạch.</p>`:""):`<div class="empty">Chưa có khoản chi nào trong ${esc(mName(month).toLowerCase())}.</div>`;
+  const op=openCat===c.k,its=op?list.filter(e=>(CM[e.cat]?e.cat:"khac")===c.k).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)):[];
+  return `<button type="button" class="cat" data-cat="${c.k}" aria-expanded="${op}"><span class="d" style="background:${c.c}"></span><span>${esc(c.n)} <span class="chev">${op?"▴":"▾"}</span></span><b style="${over?"color:var(--bad)":""}">${esc(short(v))}${cap?`<span class="mut sm" style="font-weight:500"> / ${esc(short(cap))}</span>`:""}</b><div class="bar"><i style="width:${v/mx*100}%;background:${c.c}"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:""}</div></button>`+
+  (op?`<div class="cdet">${its.length?its.map(e=>{const[,mo,dd]=String(e.date).split("-");return `<div class="crow"><span class="mut nw">${+dd}/${+mo}</span><span>${esc(e.note||c.n)}</span><b class="nw">${esc(vnd(e.amount))}</b></div>`}).join(""):`<div class="mut sm">Không có khoản nào.</div>`}<div class="crow ctot"><span></span><span>${its.length} khoản</span><b class="nw">${esc(vnd(v))}</b></div></div>`:"")}).join("")+`</div></div>`+(Object.keys(caps).length?`<p class="sm mut" style="margin:10px 0 0">Vạch đậm trên mỗi thanh là hạn mức trong kế hoạch.</p>`:""):`<div class="empty">Chưa có khoản chi nào trong ${esc(mName(month).toLowerCase())}.</div>`;
 
  const byDay={};for(const e of list)(byDay[e.date]=byDay[e.date]||[]).push(e);
  $("list").innerHTML=Object.keys(byDay).sort().reverse().map(d=>{const its=byDay[d].sort((a,b)=>(b.ts||0)-(a.ts||0)),s=its.reduce((x,e)=>x+(+e.amount||0),0);const[,mo,dd]=d.split("-");
@@ -281,6 +289,7 @@ $("sf").addEventListener("submit",async ev=>{ev.preventDefault();if(!db)return;
  const d={income:parseAmt($("inc").value)||0,budget:parseAmt($("bud").value)||0,goal:parseAmt($("goal").value)||1500000};
  try{await db.doc("config/settings").set(d);$("setd").dataset.t=1;$("setd").open=false;toast("Đã lưu cài đặt")}catch(e){toast("Không lưu được cài đặt")}});
 
+$("cats").addEventListener("click",ev=>{const b=ev.target.closest("[data-cat]");if(!b)return;openCat=openCat===b.dataset.cat?null:b.dataset.cat;render();document.querySelector(`[data-cat="${openCat||b.dataset.cat}"]`)?.focus()});
 $("list").addEventListener("click",async ev=>{const b=ev.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;
  if(armed!==id){armed=id;render();return}
  armed=null;const e=exps.find(x=>x.id===id);try{await db.doc("expenses/"+id).delete();toast(`Đã xóa ${vnd(e?.amount)}`,e)}catch(_){toast("Xóa không thành công")}});
