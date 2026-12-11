@@ -71,11 +71,13 @@ details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
 @media(max-width:480px){.three{grid-template-columns:minmax(0,1fr)}}
-.donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:480px){.donut{grid-template-columns:minmax(0,1fr)}.donut svg{margin:auto}}
-.donut svg{width:150px;height:150px;display:block}
+.donut{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+
+.donut svg{width:160px;height:160px;display:block;margin:0 auto 6px}
 .cat{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 6px;margin:0 -6px;width:calc(100% + 12px);min-height:0;background:none;border-radius:10px;font-weight:400;text-align:start}
 .cat:hover,.cat[aria-expanded=true]{background:var(--soft)}
+.pct{display:inline-block;min-width:3.2em;margin-right:8px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mut);font-size:12px;font-weight:700;text-align:center}
+.cat[aria-expanded=true] .pct{background:var(--card)}
 .chev{color:var(--mut);font-size:12px}
 .cdet{margin:2px 0 8px 20px;padding:6px 0 2px;border-left:2px solid var(--line);padding-left:12px}
 .crow{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;padding:5px 0;font-size:14px;border-bottom:1px solid var(--line)}
@@ -217,6 +219,7 @@ function donut(rows,r,t){if(!t)return"";let a=-Math.PI/2,out="";const R=60,cx=75
   out+=`<path d="M${x1.toFixed(2)} ${y1.toFixed(2)}A${R} ${R} 0 ${f>.5?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="${c.c}" stroke-width="${w}"/>`;a=b}
  return `<svg viewBox="0 0 150 150" role="img" aria-label="Biểu đồ tròn chi theo danh mục">${out}<text x="75" y="70" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">Tổng</text><text x="75" y="89" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${esc(short(t))}</text></svg>`}
 
+const pc=(v,t)=>{if(!t||!v)return"0%";const x=v/t*100;return x<1?"<1%":Math.round(x)+"%"};
 function render(){
  $("mlabel").textContent=mName(month);
  const{t,r,list}=sums(month),prev=sums(addM(month,-1));
@@ -243,7 +246,7 @@ function render(){
  const mx=Math.max(1,...rows.map(c=>Math.max(r[c.k]||0,+caps[c.k]||0)));
  $("cats").innerHTML=rows.length?`<div class="donut">${donut(rows,r,t)}<div>`+rows.map(c=>{const v=r[c.k]||0,cap=+caps[c.k]||0,over=cap&&v>cap;
   const op=openCat===c.k,its=op?list.filter(e=>(CM[e.cat]?e.cat:"khac")===c.k).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)):[];
-  return `<button type="button" class="cat" data-cat="${c.k}" aria-expanded="${op}"><span class="d" style="background:${c.c}"></span><span>${esc(c.n)} <span class="chev">${op?"▴":"▾"}</span></span><b style="${over?"color:var(--bad)":""}">${esc(short(v))}${cap?`<span class="mut sm" style="font-weight:500"> / ${esc(short(cap))}</span>`:""}</b><div class="bar"><i style="width:${v/mx*100}%;background:${c.c}"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:""}</div></button>`+
+  return `<button type="button" class="cat" data-cat="${c.k}" aria-expanded="${op}"><span class="d" style="background:${c.c}"></span><span>${esc(c.n)} <span class="chev">${op?"▴":"▾"}</span></span><b style="${over?"color:var(--bad)":""}"><span class="pct">${pc(v,t)}</span>${esc(short(v))}${cap?`<span class="mut sm" style="font-weight:500"> / ${esc(short(cap))}</span>`:""}</b><div class="bar"><i style="width:${v/mx*100}%;background:${c.c}"></i>${cap?`<u style="left:${cap/mx*100}%"></u>`:""}</div></button>`+
   (op?`<div class="cdet">${its.length?its.map(e=>{const[,mo,dd]=String(e.date).split("-");return `<div class="crow"><span class="mut nw">${+dd}/${+mo}</span><span>${esc(e.note||c.n)}</span><b class="nw">${esc(vnd(e.amount))}</b></div>`}).join(""):`<div class="mut sm">Không có khoản nào.</div>`}<div class="crow ctot"><span></span><span>${its.length} khoản</span><b class="nw">${esc(vnd(v))}</b></div></div>`:"")}).join("")+`</div></div>`+(Object.keys(caps).length?`<p class="sm mut" style="margin:10px 0 0">Vạch đậm trên mỗi thanh là hạn mức trong kế hoạch.</p>`:""):`<div class="empty">Chưa có khoản chi nào trong ${esc(mName(month).toLowerCase())}.</div>`;
 
  const byDay={};for(const e of list)(byDay[e.date]=byDay[e.date]||[]).push(e);
