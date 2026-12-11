@@ -57,6 +57,7 @@ box-shadow:0 18px 40px -18px rgba(22,163,74,.7)}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,26px);box-shadow:0 1px 2px rgba(16,41,26,.05),0 8px 24px rgba(16,41,26,.06)}
 .full{grid-column:1/-1}
+.tog{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;padding:0;font-size:16px;font-weight:800;min-height:40px}
 #f,#setd{max-width:760px}
 .fcard{padding:12px clamp(14px,2.4vw,20px)}
 .col{display:flex;flex-direction:column;gap:18px}
@@ -186,8 +187,8 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
   </section>
 
   <section class="card full">
-    <h2>Các khoản đã chi</h2>
-    <div id="list"></div>
+    <button type="button" class="tog" id="listTog" aria-expanded="false" aria-controls="list"><span>Các khoản đã chi</span><span class="mut sm" id="listTogT">Hiện ▾</span></button>
+    <div id="list" hidden></div>
   </section>
 </main>
 
@@ -335,6 +336,7 @@ $("sf").addEventListener("submit",async ev=>{ev.preventDefault();if(!db)return;
  const d={...settings,income:parseAmt($("inc").value)||0,budget:parseAmt($("bud").value)||0,goal:parseAmt($("goal").value)||1500000,foodDaily:parseAmt($("fd").value)||0};
  try{await db.doc("config/settings").set(d);$("setd").dataset.t=1;$("setd").open=false;toast("Đã lưu cài đặt")}catch(e){toast("Không lưu được cài đặt")}});
 
+$("listTog").addEventListener("click",()=>{const o=$("list").hidden;$("list").hidden=!o;$("listTog").setAttribute("aria-expanded",o);$("listTogT").textContent=o?"Ẩn ▴":"Hiện ▾"});
 $("cats").addEventListener("click",ev=>{const b=ev.target.closest("[data-cat]");if(!b)return;openCat=openCat===b.dataset.cat?null:b.dataset.cat;render();document.querySelector(`[data-cat="${openCat||b.dataset.cat}"]`)?.focus()});
 $("list").addEventListener("click",async ev=>{const b=ev.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;
  if(armed!==id){armed=id;render();return}
