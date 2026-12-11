@@ -10,4 +10,4 @@ Trang web theo dõi chi tiêu hằng ngày, tổng kết cuối tháng và gợi
 - `config/settings`: `{income, budget, goal}`
 - `plans/<YYYY-MM>`: `{text, budget, caps: {<cat>: hạn mức}}`: kế hoạch Claude viết cho tháng đó
 
-Mã danh mục: an, cho, cafe, dilai, hoadon, muasam, giaitri, suckhoe, giadinh, hieuhi, hoctap, giupviec, trano, khac.
+Mã danh mục: an, cho, thietyeu, cafe, dilai, hoadon, muasam, giaitri, suckhoe, giadinh, hieuhi, hoctap, giupviec, trano, khac.
