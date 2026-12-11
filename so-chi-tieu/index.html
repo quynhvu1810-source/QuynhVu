@@ -245,7 +245,7 @@ const pc=(v,t)=>{if(!t||!v)return"0%";const x=v/t*100;return x<1?"<1%":Math.roun
 function render(){
  $("mlabel").textContent=mName(month);
  const{t,r,list}=sums(month),prev=sums(addM(month,-1));
- const plan=plans[month]||{},budget=+plan.budget||+settings.budget||0,income=+settings.income||0,goal=+settings.goal||1500000;
+ const plan=plans[month]||{},budget=+plan.budget||+(Object.keys(plans).filter(m=>m<=month&&+plans[m].budget).sort().map(m=>plans[m].budget).pop())||+settings.budget||0,income=+settings.income||0,goal=+settings.goal||1500000;
  const days=dim(month),passed=month===curM?now.getDate():month<curM?days:0;
  const isCur=month===curM,remain=isCur?days-passed:0,fdl=+settings.foodDaily||0;
  const fcat={};for(const e of list)if(FOOD.has(e.cat)&&!e.lump)fcat[e.cat]=(fcat[e.cat]||0)+(+e.amount||0);
